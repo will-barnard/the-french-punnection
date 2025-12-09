@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The French Punnection - Movie Wordplay Finder</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #86C69A;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    #app {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    header {
+      text-align: center;
+      color: white;
+      margin-bottom: 40px;
+    }
+    
+    h1 {
+      font-size: 3em;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .tagline {
+      font-size: 1.2em;
+      opacity: 0.9;
+    }
+    
+    .search-section {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 30px;
+    }
+    
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    input[type="text"] {
+      flex: 1;
+      padding: 15px;
+      font-size: 16px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    
+    input[type="text"]:focus {
+      border-color: #5F9876;
+    }
+    
+    button {
+      padding: 15px 30px;
+      font-size: 16px;
+      background: #5F9876;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    
+    button:hover {
+      background: #4A7C5E;
+    }
+    
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    
+    .movie-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+    }
+    
+    .movie-card {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .movie-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .movie-card.selected {
+      background: #d4edda;
+      border: 2px solid #5F9876;
+    }
+    
+    .movie-card img {
+      width: 100%;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    
+    .movie-title {
+      font-weight: bold;
+      font-size: 0.9em;
+      margin-bottom: 4px;
+    }
+    
+    .movie-year {
+      color: #666;
+      font-size: 0.8em;
+    }
+    
+    .connections-section {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .connections-header {
+      font-size: 1.5em;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    
+    .connection-item {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 15px;
+      border-left: 4px solid #5F9876;
+    }
+    
+    .connection-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+    
+    .connection-poster {
+      width: 60px;
+      border-radius: 4px;
+    }
+    
+    .connection-info {
+      flex: 1;
+    }
+    
+    .connection-title {
+      font-weight: bold;
+      font-size: 1.2em;
+      margin-bottom: 5px;
+      cursor: pointer;
+      color: #5F9876;
+      transition: color 0.2s;
+    }
+    
+    .connection-title:hover {
+      color: #4A7C5E;
+      text-decoration: underline;
+    }
+    
+    .connection-via {
+      color: #666;
+      font-size: 0.9em;
+    }
+    
+    .connection-score {
+      background: #5F9876;
+      color: white;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+    
+    .matches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    
+    .match-badge {
+      background: white;
+      padding: 8px 15px;
+      border-radius: 20px;
+      border: 1px solid #ddd;
+      font-size: 0.9em;
+    }
+    
+    .match-badge.shared_words {
+      border-color: #4caf50;
+      background: #e8f5e9;
+    }
+    
+    .match-badge.antonym {
+      border-color: #ff9800;
+      background: #fff3e0;
+    }
+    
+    .match-badge.synonym {
+      border-color: #00bcd4;
+      background: #e0f7fa;
+    }
+    
+    .match-badge.rhyme {
+      border-color: #9c27b0;
+      background: #f3e5f5;
+    }
+    
+    .match-badge.similar_sound {
+      border-color: #2196f3;
+      background: #e3f2fd;
+    }
+    
+    .match-badge.coincidence {
+      border-color: #f44336;
+      background: #ffebee;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #5F9876;
+      font-size: 1.2em;
+    }
+    
+    .error {
+      background: #ffebee;
+      color: #c62828;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    
+    .no-results {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+    
+    /* Mobile Responsive Styles */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      
+      h1 {
+        font-size: 2em;
+      }
+      
+      .tagline {
+        font-size: 1em;
+      }
+      
+      header {
+        margin-bottom: 20px;
+      }
+      
+      .search-section {
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+      
+      .search-box {
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      button {
+        width: 100%;
+        padding: 12px;
+      }
+      
+      input[type="text"] {
+        width: 100%;
+        padding: 12px;
+      }
+      
+      .movie-results {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 10px;
+      }
+      
+      .movie-card {
+        padding: 8px;
+      }
+      
+      .movie-title {
+        font-size: 0.85em;
+      }
+      
+      .connections-section {
+        padding: 20px;
+      }
+      
+      .connections-header {
+        font-size: 1.2em;
+      }
+      
+      .connection-item {
+        padding: 15px;
+      }
+      
+      .connection-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      
+      .connection-poster {
+        width: 80px;
+        align-self: center;
+      }
+      
+      .connection-title {
+        font-size: 1.1em;
+      }
+      
+      .connection-score {
+        align-self: flex-start;
+      }
+      
+      .matches {
+        gap: 8px;
+      }
+      
+      .match-badge {
+        font-size: 0.85em;
+        padding: 6px 12px;
+      }
+      
+      .loading, .no-results {
+        padding: 30px 15px;
+        font-size: 1em;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.5em;
+      }
+      
+      .movie-results {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .connection-title {
+        font-size: 1em;
+      }
+      
+      .match-badge {
+        font-size: 0.8em;
+        padding: 5px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>🎬 The French Punnection</h1>
+      <p class="tagline">Find hilarious wordplay connections between movies</p>
+    </header>
+    
+    <div class="search-section">
+      <div class="search-box">
+        <input 
+          type="text" 
+          v-model="searchQuery" 
+          @keyup.enter="searchMovies"
+          placeholder="Search for a movie..."
+        >
+        <button @click="searchMovies" :disabled="loading || !searchQuery">
+          Search
+        </button>
+      </div>
+      
+      <div v-if="error" class="error">{{ error }}</div>
+      
+      <div v-if="loading" class="loading">Searching...</div>
+      
+      <div v-if="searchResults.length > 0 && !selectedMovie" class="movie-results">
+        <div 
+          v-for="movie in searchResults" 
+          :key="movie.id"
+          class="movie-card"
+          :class="{ selected: selectedMovie?.id === movie.id }"
+          @click="selectMovie(movie)"
+        >
+          <img 
+            v-if="movie.poster_path" 
+            :src="`https://image.tmdb.org/t/p/w200${movie.poster_path}`"
+            :alt="movie.title"
+          >
+          <div v-else style="height: 225px; background: #ddd; display: flex; align-items: center; justify-content: center; border-radius: 4px;">
+            No Image
+          </div>
+          <div class="movie-title">{{ movie.title }}</div>
+          <div class="movie-year">{{ movie.release_date?.substring(0, 4) }}</div>
+        </div>
+      </div>
+    </div>
+    
+    <div v-if="selectedMovie" class="connections-section">
+      <h2 class="connections-header">
+        Wordplay connections for "{{ selectedMovie.title }}"
+      </h2>
+      
+      <div v-if="loadingConnections" class="loading">
+        Finding wordplay connections...
+      </div>
+      
+      <div v-else-if="connections.length === 0" class="no-results">
+        No wordplay connections found. Try a different movie!
+      </div>
+      
+      <div v-else>
+        <div 
+          v-for="connection in connections" 
+          :key="connection.movie.id"
+          class="connection-item"
+        >
+          <div class="connection-header">
+            <img 
+              v-if="connection.movie.poster" 
+              :src="`https://image.tmdb.org/t/p/w200${connection.movie.poster}`"
+              class="connection-poster"
+              :alt="connection.movie.title"
+            >
+            <div class="connection-info">
+              <div class="connection-title" @click="searchAndSelectMovie(connection.movie.title)">
+                {{ connection.movie.title }}
+                <span v-if="connection.movie.year" style="color: #666; font-weight: normal;">
+                  ({{ connection.movie.year }})
+                </span>
+              </div>
+              <div class="connection-via">
+                via {{ connection.connection.name }} ({{ connection.connection.type }})
+              </div>
+            </div>
+            <div class="connection-score">{{ connection.score }}</div>
+          </div>
+          
+          <div class="matches">
+            <div 
+              v-for="(match, idx) in connection.matches" 
+              :key="idx"
+              class="match-badge"
+              :class="match.type"
+            >
+              {{ match.description }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    const { createApp } = Vue;
+    
+    createApp({
+      data() {
+        return {
+          searchQuery: '',
+          searchResults: [],
+          selectedMovie: null,
+          connections: [],
+          loading: false,
+          loadingConnections: false,
+          error: null
+        };
+      },
+      methods: {
+        async searchMovies() {
+          if (!this.searchQuery.trim()) return;
+          
+          this.loading = true;
+          this.error = null;
+          this.searchResults = [];
+          this.selectedMovie = null;
+          this.connections = [];
+          
+          try {
+            const response = await fetch(`/api/search?query=${encodeURIComponent(this.searchQuery)}`);
+            if (!response.ok) throw new Error('Search failed');
+            
+            this.searchResults = await response.json();
+          } catch (err) {
+            this.error = 'Failed to search movies. Please try again.';
+            console.error(err);
+          } finally {
+            this.loading = false;
+          }
+        },
+        
+        async selectMovie(movie) {
+          this.selectedMovie = movie;
+          this.loadingConnections = true;
+          this.connections = [];
+          
+          try {
+            const response = await fetch(`/api/connections/${movie.id}`);
+            if (!response.ok) throw new Error('Failed to get connections');
+            
+            const data = await response.json();
+            this.connections = data.connections;
+          } catch (err) {
+            this.error = 'Failed to get connections. Please try again.';
+            console.error(err);
+          } finally {
+            this.loadingConnections = false;
+          }
+        },
+        
+        async searchAndSelectMovie(title) {
+          this.searchQuery = title;
+          this.loading = true;
+          this.error = null;
+          this.searchResults = [];
+          this.selectedMovie = null;
+          this.connections = [];
+          
+          try {
+            const response = await fetch(`/api/search?query=${encodeURIComponent(title)}`);
+            if (!response.ok) throw new Error('Search failed');
+            
+            const results = await response.json();
+            if (results.length > 0) {
+              this.searchResults = results;
+              // Auto-select the first result
+              await this.selectMovie(results[0]);
+            }
+          } catch (err) {
+            this.error = 'Failed to search movie. Please try again.';
+            console.error(err);
+          } finally {
+            this.loading = false;
+          }
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

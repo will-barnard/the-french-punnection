@@ -1,0 +1,23 @@
+# Don't include node_modules (will be installed in Docker)
+node_modules/
+npm-debug.log
+
+# Environment file (contains API key)
+.env
+
+# Git files
+.git
+.gitignore
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Test and documentation
+README.md
